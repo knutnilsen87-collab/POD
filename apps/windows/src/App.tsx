@@ -65,8 +65,19 @@ import {
 import { ProjectProfilePage } from "./features/pcc/project-profile/ProjectProfilePage";
 import { mockProjectProfile } from "./features/pcc/project-profile/pccProjectProfile.mock";
 import type { ProjectProfile, RiskLevel } from "./features/pcc/project-profile/pccProjectProfile.types";
+import { MissionControlPage } from "./MissionControlPage";
+import {
+  captureMissionMemory,
+  createInitialMissionControlState,
+  hydrateMissionControlState,
+  queueMissionWorkflow,
+  selectMissionArea,
+  startMissionSession,
+  type MissionControlState,
+} from "./missionControl";
 
 const storageKey = "pcc.local.state.v1";
+const missionControlStorageKey = "pcc.mission-control.state.v1";
 
 type ImportState =
   | { status: "idle" }
@@ -74,7 +85,7 @@ type ImportState =
   | { status: "completed"; message: string }
   | { status: "cancelled" | "failed"; message: string };
 
-type ViewMode = "today" | "project" | "repo";
+type ViewMode = "mission" | "today" | "project" | "repo";
 type AssistantDisplayMode = "collapsed" | "right_panel" | "popout_window" | "compact_result";
 
 interface AssistantResponse {
@@ -89,8 +100,9 @@ const initialAssistantResponse: AssistantResponse = {
 
 export function App() {
   const [state, setState] = usePersistentState();
+  const [missionControl, setMissionControl] = usePersistentMissionControlState();
   const [activeProjectId, setActiveProjectId] = useState<string | undefined>(state.projects[0]?.id);
-  const [viewMode, setViewMode] = useState<ViewMode>("project");
+  const [viewMode, setViewMode] = useState<ViewMode>("mission");
   const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
   const [sessionSummary, setSessionSummary] = useState("");
@@ -442,6 +454,18 @@ export function App() {
     publishAssistantResponse(`${files.length} file${files.length === 1 ? "" : "s"} added to ${getProjectDisplayName(activeProject, analysis)}.`, "system");
   }
 
+  function handleQueueMissionWorkflow(workflowId: string, confirmed = false) {
+    const nextState = queueMissionWorkflow(missionControl, workflowId, confirmed);
+    setMissionControl(nextState);
+    const latest = nextState.commandLog[0];
+    publishAssistantResponse(
+      latest?.status === "blocked"
+        ? `Confirmation required before ${latest.workflowId} can run. The request was written to the command log.`
+        : `Mission workflow queued: ${workflowId}.`,
+      "system",
+    );
+  }
+
   return (
     <main className={assistantPanelVisible ? "app-shell assistant-panel-open" : "app-shell"} onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
       {folderImportMode === "web_demo" && (
@@ -492,6 +516,14 @@ export function App() {
         <nav className="project-list" aria-label="Projects">
           <button
             type="button"
+            className={viewMode === "mission" ? "project-button today-button active" : "project-button today-button"}
+            onClick={() => setViewMode("mission")}
+          >
+            <span>Mission Control</span>
+            <small>What should I do now?</small>
+          </button>
+          <button
+            type="button"
             className={viewMode === "today" ? "project-button today-button active" : "project-button today-button"}
             onClick={() => setViewMode("today")}
           >
@@ -502,7 +534,7 @@ export function App() {
             <button
               type="button"
               key={project.id}
-              className={project.id === activeProject?.id && viewMode !== "today" ? "project-button active" : "project-button"}
+              className={project.id === activeProject?.id && viewMode !== "today" && viewMode !== "mission" ? "project-button active" : "project-button"}
               onClick={() => {
                 setActiveProjectId(project.id);
                 setViewMode("project");
@@ -528,12 +560,12 @@ export function App() {
       <section className="workspace">
         <header className="topbar">
           <div>
-            <span className="eyebrow">{viewMode === "today" ? "Private workspace" : viewMode === "repo" ? "Technical route" : "Project"}</span>
-            <h1>{viewMode === "today" ? "Today" : viewMode === "repo" ? "Repo" : activeDisplayName ?? "No project selected"}</h1>
+            <span className="eyebrow">{viewMode === "mission" ? "Decision system" : viewMode === "today" ? "Private workspace" : viewMode === "repo" ? "Technical route" : "Project"}</span>
+            <h1>{viewMode === "mission" ? "Mission Control" : viewMode === "today" ? "Today" : viewMode === "repo" ? "Repo" : activeDisplayName ?? "No project selected"}</h1>
           </div>
           <div className="top-actions">
-            <span className="status-pill">{viewMode === "today" ? "Start here" : viewMode === "repo" ? "Repo view" : health}</span>
-            {activeProject && viewMode !== "repo" && (
+            <span className="status-pill">{viewMode === "mission" ? "Context active" : viewMode === "today" ? "Start here" : viewMode === "repo" ? "Repo view" : health}</span>
+            {activeProject && viewMode !== "repo" && viewMode !== "mission" && (
               <button type="button" onClick={() => setViewMode("repo")}>
                 <FolderOpen size={16} /> Open repo
               </button>
@@ -551,11 +583,11 @@ export function App() {
             <button type="button" title="Toggle assistant panel" onClick={handleToggleAssistantPanel} aria-expanded={assistantPanelVisible}>
               {assistantPanelVisible ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
             </button>
-            {viewMode !== "today" && activeProject?.status === "archived" ? (
+            {viewMode !== "today" && viewMode !== "mission" && activeProject?.status === "archived" ? (
               <button type="button" onClick={() => setState(restoreProject(state, activeProject.id))} title="Restore project">
                 <RotateCcw size={16} />
               </button>
-            ) : viewMode !== "today" && activeProject ? (
+            ) : viewMode !== "today" && viewMode !== "mission" && activeProject ? (
               <button type="button" onClick={() => setState(archiveProject(state, activeProject.id))} title="Archive project">
                 <Archive size={16} />
               </button>
@@ -563,7 +595,23 @@ export function App() {
           </div>
         </header>
 
-        {viewMode === "today" ? (
+        {viewMode === "mission" ? (
+          <MissionControlPage
+            state={missionControl}
+            onSelectArea={(area) => setMissionControl(selectMissionArea(missionControl, area))}
+            onStartSession={(presetId) => {
+              const nextState = startMissionSession(missionControl, presetId);
+              setMissionControl(nextState);
+              publishAssistantResponse(`Mission session started: ${nextState.context.currentProject}.`, "system");
+            }}
+            onQueueWorkflow={handleQueueMissionWorkflow}
+            onCaptureMemory={(title, note) => {
+              const nextState = captureMissionMemory(missionControl, title, note);
+              setMissionControl(nextState);
+              publishAssistantResponse(`Mission memory captured: ${nextState.memory[0]?.title ?? "Untitled memory"}.`, "system");
+            }}
+          />
+        ) : viewMode === "today" ? (
           <TodayView
             state={state}
             activeProjectId={activeProjectId}
@@ -1012,11 +1060,7 @@ export function ProjectSurface(props: ProjectSurfaceProps) {
 
 function buildProjectProfileFromProject(props: ProjectSurfaceProps): ProjectProfile {
   const displayName = getProjectDisplayName(props.project, props.analysis);
-  const nextAction =
-    props.resume?.nextExactStep ??
-    props.project.nextExactStep ??
-    props.analysis?.recommendedNextStep ??
-    "Define the next exact project action.";
+  const nextAction = getPlainProfileNextAction(props);
   const mappedBlockers = props.blockers.map((blocker) => ({
     id: blocker.id,
     title: blocker.title,
@@ -1045,22 +1089,24 @@ function buildProjectProfileFromProject(props: ProjectSurfaceProps): ProjectProf
     ...mockProjectProfile,
     id: props.project.id,
     name: displayName,
-    oneLiner: props.project.description ?? props.analysis?.summary.shortSummary ?? mockProjectProfile.oneLiner,
+    oneLiner: getPlainProfileOneLiner(props.project, props.analysis),
     category: mapProfileCategory(props.project.category, props.analysis),
-    status: mapProfileStatus(props.project.status, props.analysis),
+    status: mapProfileStatus(props.project.status, props.analysis, props.project.origin),
     healthScore: calculateProfileHealth(props.project, props.blockers.length, props.resume ? true : false),
     progressPercent: props.project.progress,
     momentum: props.project.status === "paused" || props.project.status === "archived" ? "paused" : props.blockers.length ? "stalled" : props.resume ? "active" : "slow",
     qaStatus: props.analysis?.status === "failed" ? "fail" : props.analysis ? "needs_review" : "not_checked",
     lastActiveAt: formatRelativeDate(props.project.lastActivityAt ?? props.project.updatedAt),
-    currentGoal: props.project.currentFocus ?? props.resume?.currentFocus ?? props.analysis?.summary.statusSummary ?? "No current goal defined yet.",
-    whyItMatters: props.resume?.youStoppedHere ?? props.analysis?.assistantContextSummary ?? "A clear profile keeps the next session focused and reduces restart cost.",
+    currentGoal: getPlainProfileStatus(props),
+    whyItMatters: getPlainProfileContext(props),
     nextAction,
-    nextMilestone: props.project.currentPhase ?? props.analysis?.recommendedNextStep ?? mockProjectProfile.nextMilestone,
+    nextMilestone: props.project.currentPhase ?? (props.project.origin === "local_folder_import" ? "Ready to continue" : props.analysis?.recommendedNextStep) ?? mockProjectProfile.nextMilestone,
     blockers: mappedBlockers,
     workstreams: buildProfileWorkstreams(props.project.progress, props.project.status, nextAction),
     decisions: mockProjectProfile.decisions,
-    risks: props.analysis?.risks.length
+    risks: props.project.origin === "local_folder_import"
+      ? []
+      : props.analysis?.risks.length
       ? props.analysis.risks
           .filter((risk) => risk.severity !== "info")
           .map((risk) => ({
@@ -1074,6 +1120,35 @@ function buildProjectProfileFromProject(props: ProjectSurfaceProps): ProjectProf
     recentActivity,
     milestones: buildMilestones(props.project.progress, props.project.status === "blocked"),
   };
+}
+
+function getPlainProfileOneLiner(project: Project, analysis?: ProjectAnalysisSnapshot): string {
+  if (project.origin === "local_folder_import" && analysis) return "Local folder imported and ready to review.";
+  if (project.description) return project.description;
+  return analysis?.summary.shortSummary ?? mockProjectProfile.oneLiner;
+}
+
+function getPlainProfileStatus(props: ProjectSurfaceProps): string {
+  if (props.resume?.currentFocus) return props.resume.currentFocus;
+  if (props.blockers.length) return "Blocked until the open item is handled.";
+  if (props.project.origin === "local_folder_import" && props.analysis) return "Imported and ready for a first review.";
+  if (props.project.currentFocus) return props.project.currentFocus;
+  return props.analysis?.summary.statusSummary ?? "No current goal defined yet.";
+}
+
+function getPlainProfileContext(props: ProjectSurfaceProps): string {
+  if (props.resume?.youStoppedHere) return props.resume.youStoppedHere;
+  if (props.project.origin === "local_folder_import" && props.analysis) {
+    return "PCC created a local, read-only project summary so you can choose the next useful move.";
+  }
+  return props.analysis?.assistantContextSummary ?? "A clear profile keeps the next session focused and reduces restart cost.";
+}
+
+function getPlainProfileNextAction(props: ProjectSurfaceProps): string {
+  if (props.resume?.nextExactStep) return props.resume.nextExactStep;
+  if (props.project.origin === "local_folder_import" && props.blockers.length) return "Review the open blocker and decide the next step.";
+  if (props.project.origin === "local_folder_import" && props.analysis) return "Review the summary and save a resume snapshot.";
+  return props.project.nextExactStep ?? props.analysis?.recommendedNextStep ?? "Define the next exact project action.";
 }
 
 function buildProfileWorkstreams(progress: number, status: Project["status"], nextAction: string): ProjectProfile["workstreams"] {
@@ -1118,11 +1193,12 @@ function buildMilestones(progress: number, isBlocked: boolean): ProjectProfile["
   }));
 }
 
-function mapProfileStatus(status: Project["status"], analysis?: ProjectAnalysisSnapshot): ProjectProfile["status"] {
+function mapProfileStatus(status: Project["status"], analysis?: ProjectAnalysisSnapshot, origin?: Project["origin"]): ProjectProfile["status"] {
   if (status === "idea") return "idea";
   if (status === "paused" || status === "archived") return "paused";
   if (status === "completed") return "launched";
   if (status === "blocked") return "testing";
+  if (origin === "local_folder_import" && analysis) return "planning";
   if (analysis?.status === "complete") return "testing";
   return "building";
 }
@@ -1434,6 +1510,28 @@ function usePersistentState(): [AppState, (state: AppState) => void] {
       window.localStorage.setItem(storageKey, JSON.stringify(nextState));
     } catch (error) {
       console.warn("Project Command Center could not persist local state.", error);
+    }
+  }
+
+  return [state, persist];
+}
+
+function usePersistentMissionControlState(): [MissionControlState, (state: MissionControlState) => void] {
+  const [state, setState] = useState<MissionControlState>(() => {
+    try {
+      const raw = window.localStorage.getItem(missionControlStorageKey);
+      return raw ? hydrateMissionControlState(JSON.parse(raw)) : createInitialMissionControlState();
+    } catch {
+      return createInitialMissionControlState();
+    }
+  });
+
+  function persist(nextState: MissionControlState) {
+    setState(nextState);
+    try {
+      window.localStorage.setItem(missionControlStorageKey, JSON.stringify(nextState));
+    } catch (error) {
+      console.warn("Project Command Center could not persist Mission Control state.", error);
     }
   }
 

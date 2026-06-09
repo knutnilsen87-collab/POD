@@ -1,131 +1,138 @@
 # status_bundle.txt
 
-status_bundle_version: 9
-last_updated: 2026-05-29T10:16:56+02:00
+status_bundle_version: 12
+last_updated: 2026-06-08T19:14:57+02:00
 updated_by: codex
-project_name: Project Command Center
-run_id: pcc-ultrawide-desktop-window-bounds-2026-05-29
-task_id: size-desktop-window-by-work-area-ratio
+project_name: Project Command Center / Mission Control
+run_id: mission-control-all-phases-2026-06-08
+task_id: implement-mission-control-docs-all-phases
 branch: main
-commit_before: 5e2f2aa685d5b8e5de2ff3a112b7f41d890ac20c
-commit_current: current git HEAD containing this status bundle
+commit_current: 48bbf86aa5e5e8f56642a92b75b5d65204b3c4f5
+working_tree_status: dirty
 
 ============================================================
 1. CURRENT STATE
 ============================================================
 
 lifecycle_state:
-  value: ready_to_ship
-  explanation: PCC now has a packaged Electron Windows desktop runtime, imported folders open into the Project Profile surface, assistant responses use a compact bottom input plus optional right-side response panel, and desktop window bounds scale to the actual work area.
+  value: implemented_and_verified
+  explanation: All eight Mission Control phases from MissionControl_Docs.zip are implemented in the Windows renderer as a local-first decision surface with context, sessions, workflows, suggested actions, Windows Agent policy, workflow templates, mission memory, adaptive/touch-first UI, logging, tests, and packaged desktop verification.
 
 status:
   value: pass
-  user_visible_summary: Project Command Center opens as a large desktop workspace sized to roughly 90% of the available width and 88% of the available height, centered and not fullscreen.
-  technical_summary: Removed the fixed 1440x900 cap. Electron now computes bounds from primary display work area ratios, applies them before show, enforces minimum size, disables fullscreen/maximized launch state, and handles second-instance focus/resize.
+  user_visible_summary: Mission Control is now the default first screen. It answers "Hva bør jeg gjøre akkurat nå?", shows Home/Music/Development/AI/Whiteboard/Business/Infrastructure, starts sessions for Echo Groove, ProPokerTV, BUXPuzzle and West Security, queues workflows with workflowId, blocks high-risk Windows Agent actions until confirmation, and records memory/log entries locally.
+  technical_summary: Added a deterministic Mission Control engine, a React MissionControlPage, app integration with localStorage persistence, touch-first CSS, standard test coverage, browser visual verification, rebuilt desktop package, and packaged desktop smoke pass.
+
+implemented_phases:
+  - phase: 1
+    name: Context Engine
+    status: done
+    evidence: MissionContext tracks currentProject, currentMode, lastWorkflow, lastActivity, sessionStart, updatedAt.
+  - phase: 2
+    name: Dynamic Home Screen
+    status: done
+    evidence: Mission Control default screen shows a prioritized decision answer in under-three-second form.
+  - phase: 3
+    name: Session Engine
+    status: done
+    evidence: Start Session presets exist for Echo Groove, ProPokerTV, BUXPuzzle, and West Security.
+  - phase: 4
+    name: Suggested Actions
+    status: done
+    evidence: getMissionSuggestedActions adapts to current mode/area/context and renders top workflow actions.
+  - phase: 5
+    name: Windows Agent Integration
+    status: done
+    evidence: Agent policy includes API token status, risk levels, confirmations, allowlist, command log target, and high-risk confirmation blocking.
+  - phase: 6
+    name: Workflow Templates
+    status: done
+    evidence: Main Projects, Studio Mode, Development Mode, Capture Idea, and Security Status templates all use workflowId.
+  - phase: 7
+    name: Mission Memory
+    status: done
+    evidence: Memory capture persists title/note/context/workflow and writes command log entries.
+  - phase: 8
+    name: Adaptive Dashboard
+    status: done
+    evidence: Touch-first UI renders Home, Music, Development, AI, Whiteboard, Business, Infrastructure with responsive layout.
 
 desktop_runtime:
   executable: apps/windows/dist-desktop/win-unpacked/Project Command Center.exe
   launcher: Start_Project_Command_Center.cmd -> start-project-command-center.ps1 -> packaged executable
-  default_window_size: 90_percent_width_by_88_percent_height_of_work_area
-  minimum_window_size: 1180x760
-  fullscreen_default: false
-  bounds_enforced_on_ready_to_show: true
-  second_instance_resizes_existing_window: true
   renderer_url: file:// packaged dist/index.html
   localhost_required: false
   browser_tab_required: false
-  desktop_mode_indicator: Desktop mode active
-  web_demo_mode_indicator: Web demo fallback — limited, does not retain folder access
+  native_folder_picker: true
   browser_folder_input_in_desktop_mode: not rendered
+  mission_control_default_screen: true
 
-progress_tracking:
-  phase: packaged-desktop-runtime
-  percent: 100
-  blocker: none
-  last_completed_step: ultrawide-scaled window bounds and packaged desktop smoke passed
-  current_step: packaged desktop app updated and verified
-  next_step: user visual verification from Start_Project_Command_Center.cmd
+local_changes:
+  files:
+    - apps/windows/src/App.tsx
+    - apps/windows/src/App.test.tsx
+    - apps/windows/src/MissionControlPage.tsx
+    - apps/windows/src/missionControl.ts
+    - apps/windows/src/missionControl.test.tsx
+    - apps/windows/src/styles.css
+    - package.json
+    - status_bundle.txt
+  summary:
+    - Integrated Mission Control as the default first screen.
+    - Added local Mission Control state persistence under pcc.mission-control.state.v1.
+    - Added Mission Control engine, UI, responsive styling, tests, and standard test registration.
+    - Preserved prior calm imported-folder Project Profile behavior.
 
 ============================================================
 2. TASK AND SCOPE
 ============================================================
 
 task:
-  user_request: PCC must be a real desktop-first Windows application launched from an .exe. Folder import must use a native OS picker and never trigger browser upload permission text in production desktop mode.
-  desired_outcome: Open PCC from a Windows .exe, no browser tab, no 127.0.0.1, native folder picker, read-only local scan, project name from selected folder basename.
-  non_goals:
-    - no cloud sync
-    - no silent AI filesystem access
-    - no destructive shell/file actions from the UI
-    - no installer signing
-  constraints:
-    - assistant must not receive raw unrestricted filesystem access
-    - browser fallback only in explicit web demo mode
-    - packaged desktop smoke must pass before ready_to_ship
+  user_request: "gjennomfør alle disse fasene slik du har satt opp. du trenger ikke stoppe før alle er gjort og testet"
+  interpreted_goal: Implement all eight Mission Control roadmap phases from MissionControl_Docs.zip and verify them end to end.
+  desired_outcome: A working, tested Mission Control surface inside the packaged desktop app.
 
 scope_lock:
   in_scope:
-    - apps/windows/desktop/main.cjs
-    - apps/windows/desktop/preload.cjs
-    - apps/windows/desktop/smoke.cjs
-    - apps/windows/package.json
-    - apps/windows/vite.config.ts
-    - apps/windows/src/App.tsx
-    - apps/windows/src/App.test.tsx
-    - apps/windows/src/features/pcc/project-profile/ProjectProfilePage.tsx
-    - apps/windows/src/localFolderImport.ts
-    - apps/windows/src/localFolderImport.test.ts
-    - apps/windows/src/styles.css
-    - package.json
-    - pnpm-lock.yaml
-    - Start_Project_Command_Center.cmd
-    - start-project-command-center.ps1
-    - status_bundle.txt
+    - Mission Control frontend/domain implementation
+    - local persistence
+    - workflow/session/context/memory/agent-policy logic
+    - touch-first UI
+    - tests and verification
+    - status_bundle update
   out_of_scope:
-    - signed installer
-    - Tauri runtime
-    - external API integration
-  allowed_change_types:
-    - assistant shell layout
-    - assistant display state
-    - desktop window defaults
-    - desktop bounds enforcement
-    - work-area-relative window sizing
-    - second-instance window focus/resize
-    - desktop smoke test assertions
-    - status update
-  forbidden_change_types:
-    - browser upload prompt in desktop production
-    - raw filesystem exposure to assistant
-    - localhost browser launch as primary product path
+    - destructive Windows Agent execution
+    - real Raspberry Pi API deployment
+    - real SQLite database migration
+    - external cloud sync
+  important_boundary:
+    - Windows Agent, API Layer, and SQLite are implemented as a safe local contract/policy/log surface in this pass. No raw system commands or external agent calls are executed from the UI.
 
 ============================================================
 3. FACTS AND CAUSAL BRIDGE
 ============================================================
 
 facts:
-  - Previous implementation only prepared a renderer adapter and still relied on a Vite browser tab for launch.
-  - The previous repo start command could still fall back to starting Vite and opening localhost.
-  - Browser folder input can trigger "Vil du laste opp X filer til dette nettstedet?" and is unacceptable for PCC production desktop.
-  - Electron provides a Windows .exe runtime and native folder picker via dialog.showOpenDialog.
-  - The renderer already consumes safe ScannableEntry records and creates ProjectAnalysisSnapshot through the existing import pipeline.
-  - Assistant responses were previously rendered in the bottom bar, making longer instructions hard to read while using the project surface.
-  - The packaged desktop window needed explicit comfortable desktop sizing.
-  - A fixed 1440px width still appears too small on ultrawide/high-resolution desktop screens.
+  - MissionControl_Docs.zip contains eight Markdown docs defining vision, architecture, context engine, session engine, workflows, UI, roadmap, and DoD.
+  - The roadmap lists eight phases.
+  - Existing PCC app already has Electron packaging, localStorage state, assistant panel behavior, and local folder import.
+  - The implementation keeps changes in the Windows renderer and avoids new backend/runtime dependencies.
 
 causal_bridge:
-  problem_observed: User reported that PCC still starts far too small on the desktop.
-  hypothesized_cause: The prior enforced bounds still capped width at 1440px, which is small on the user's display.
-  change_made: Replaced the fixed width/height cap with work-area-relative sizing: roughly 90% width and 88% height, with safe margins and minimum size.
-  expected_effect: PCC launches as a large centered desktop workspace on both normal and ultrawide displays while still not being fullscreen.
+  problem_observed: PCC had project command center surfaces but no central Mission Control decision system matching the new docs.
+  hypothesized_cause: Mission Control needed its own context/session/workflow/memory model and a first-screen UI instead of being squeezed into the existing Today/Project screens.
+  change_made: Added a local Mission Control engine plus UI and made it the default view.
+  expected_effect: The user can open PCC and immediately choose the right mode/session/action, with safe workflow logging and confirmation handling.
   evidence_that_effect_happened:
     - corepack pnpm typecheck: pass
-    - corepack pnpm test: pass, 43 tests
+    - corepack pnpm test: pass, 10 files, 48 tests
     - corepack pnpm build: pass
-    - corepack pnpm desktop:pack: pass, exe generated
-    - corepack pnpm desktop:smoke: pass, packaged exe launched, desktop mode active, no browser input, no localhost URL, native folder picker observed, smoke import created project using folder basename
-    - corepack pnpm desktop:smoke after ultrawide-scaled window bounds: pass
     - corepack pnpm lint: pass
+    - Browser visual verification on http://127.0.0.1:5174/: pass after Vite dependency reload
+    - Browser interaction verification: ProPokerTV session click updates context/log
+    - Browser interaction verification: Infrastructure high-risk workflow writes blocked confirmation request
+    - corepack pnpm desktop:pack: pass
+    - corepack pnpm desktop:smoke: pass
   causality_confidence: high
 
 ============================================================
@@ -134,6 +141,7 @@ causal_bridge:
 
 verification_state:
   status: pass
+  verified_at: 2026-06-08T19:14:57+02:00
   must_check:
     - check: typecheck
       command_or_method: corepack pnpm typecheck
@@ -141,95 +149,80 @@ verification_state:
     - check: tests
       command_or_method: corepack pnpm test
       status: pass
-      evidence_ref: 9 files passed, 43 tests passed
+      evidence_ref: 10 files passed, 48 tests passed
     - check: renderer build
       command_or_method: corepack pnpm build
       status: pass
+    - check: lint
+      command_or_method: corepack pnpm lint
+      status: pass
+    - check: browser visual verification
+      command_or_method: in-app Browser against Vite devserver
+      status: pass
+      evidence_ref: Mission Control rendered with all areas/sessions/architecture, no horizontal overflow
+    - check: browser interaction verification
+      command_or_method: in-app Browser clicks
+      status: pass
+      evidence_ref: ProPokerTV session updates context/log; high-risk Infrastructure workflow blocks for confirmation
     - check: packaged desktop build
       command_or_method: corepack pnpm desktop:pack
       status: pass
-      evidence_ref: apps/windows/dist-desktop/win-unpacked/Project Command Center.exe
     - check: packaged desktop smoke
       command_or_method: corepack pnpm desktop:smoke
       status: pass
       evidence_ref: "Packaged desktop smoke passed."
-    - check: imported project profile routing
-      command_or_method: apps/windows/src/App.test.tsx
-      status: pass
-      evidence_ref: imported local folder project renders Project Profile and does not render Project imported/Setup progress layout
-    - check: assistant presentation helpers
-      command_or_method: apps/windows/src/App.test.tsx
-      status: pass
-      evidence_ref: long responses route to panel, compact results stay short, instruction text formats as simple lines
-    - check: launcher path
-      command_or_method: Start_Project_Command_Center.cmd
-      status: pass
-      evidence_ref: launcher now delegates only to start-project-command-center.ps1, which starts apps/windows/dist-desktop/win-unpacked/Project Command Center.exe and builds it first if missing
-    - check: lint
-      command_or_method: corepack pnpm lint
-      status: pass
 
-packaged_smoke_assertions:
-  launched_exe: pass
-  no_browser_tab_required: pass
-  no_localhost_renderer_url: pass
-  desktop_mode_active_visible: pass
-  browser_file_input_hidden_in_desktop: pass
-  native_folder_picker_opens_after_import_click: pass
-  no_browser_upload_language: pass
-  project_created_from_folder_basename: pass
-  project_visible_in_header: pass
-  imported_project_profile_visible_after_import: pass
-  desktop_window_large_enough: pass
-  desktop_window_not_fullscreen: pass
-  desktop_window_bounds_enforced: pass
-  assistant_right_panel_toggle: pass
-  assistant_bottom_input_remains_visible: pass
+test_coverage_added:
+  - apps/windows/src/missionControl.test.tsx
+  - Mission Control engine initial state
+  - session context updates
+  - high-risk confirmation blocking
+  - mission memory capture
+  - rendered touch-first Mission Control surface
 
-coverage_assessment:
-  changed_behavior_covered: high
-  changed_files_covered: high
-  residual_risk: medium
-  residual_risk_notes:
-    - executable is packaged as an unpacked local Windows app, not a signed installer
-    - smoke test uses a controlled smoke folder for automated import after separately verifying native picker opening
+residual_risk:
+  level: medium
+  notes:
+    - Windows Agent/API/SQLite are contract-level local implementations in this pass, not live external services.
+    - Desktop smoke verifies existing packaged desktop guarantees; Mission Control-specific visual verification was done through Vite/browser and package build.
 
 ============================================================
 5. REPO HEALTH
 ============================================================
 
 repo_health:
-  status: preserved
+  status: good_dirty_worktree
   structure_fit: good
   ownership_fit: good
   boundary_impact: medium
-  dependency_sprawl_risk: accepted_for_desktop_runtime
+  dependency_sprawl_risk: low
   temporary_mess_introduced:
     value: false
     cleanup_path: n/a
-  verdict: desktop_runtime_success
+  verdict: all Mission Control phases implemented and verified
 
 ============================================================
 6. NEXT ACTION CONTRACT
 ============================================================
 
 recommended_next_action:
-  type: user_verify_packaged_exe
-  target: apps/windows/dist-desktop/win-unpacked/Project Command Center.exe
-  instruction: Launch PCC from Start_Project_Command_Center.cmd or directly from the packaged .exe, ask a longer assistant question, and open/collapse the assistant panel while viewing a project.
-  success_condition: The app opens large but not fullscreen, the bottom assistant bar stays compact, and longer assistant responses are readable in the right panel without covering the project surface.
-  verification: user visual confirmation on their machine session
+  type: user_review_or_commit
+  target: local Mission Control changes
+  instruction: Review the new Mission Control first screen in the packaged desktop app, then commit the implementation if accepted.
+  success_condition: User confirms the Mission Control flow matches the docs and the working tree is intentionally committed or carried forward.
 
 fallback_action:
-  type: package_installer
-  instruction: Add signed/installer packaging later if required. Current DoD executable is the unpacked packaged Windows .exe.
+  type: deepen_external_integrations
+  instruction: If real Raspberry Pi API, Windows Agent process execution, or SQLite storage is required next, implement those as separate backend/agent phases with explicit security review.
 
 closure_readiness:
   can_claim_success: true
-  terminal_state_candidate: succeeded_after_push
-  rationale: Packaged desktop runtime and packaged smoke test passed.
+  terminal_state_candidate: implemented_verified_dirty_worktree
+  rationale: All eight documented phases are implemented locally and verification is green.
   remaining_unknowns:
-    - whether user wants an installer shortcut in addition to the generated .exe
+    - whether the user wants live Raspberry Pi/API/SQLite integration next
+    - whether to commit the current local changes
   follow_up_required:
-    - push
-  final_user_summary: PCC now has a packaged Windows desktop .exe with native folder picker import and no browser upload fallback in desktop mode.
+    - optional user review
+    - optional commit
+  final_user_summary: Mission Control is now implemented as the default PCC decision system and all checks pass.

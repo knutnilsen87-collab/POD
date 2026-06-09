@@ -13,6 +13,8 @@ const importedProject: Project = {
   progress: 10,
   origin: "local_folder_import",
   localFolderPath: "C:\\Projects\\ProPokerTV_Main",
+  description: "pptv-web appears to be a web app.",
+  currentFocus: "web app detected; React, Vite stack; test script not detected; partial safe scan",
   nextExactStep: "Review the skipped summary, then run a scoped rescan if the missing areas matter.",
   createdAt: "2026-05-28T00:00:00.000Z",
   updatedAt: "2026-05-28T00:00:00.000Z",
@@ -95,8 +97,14 @@ describe("ProjectSurface", () => {
     expect(markup).toContain("ProPokerTV_Main");
     expect(markup).toContain("Current Focus");
     expect(markup).toContain("Next Action");
+    expect(markup).toContain("Imported and ready for a first review.");
+    expect(markup).toContain("Local folder imported and ready to review.");
     expect(markup).not.toContain("Project imported:");
     expect(markup).not.toContain("Setup progress");
+    expect(markup).not.toContain("React");
+    expect(markup).not.toContain("Vite");
+    expect(markup).not.toContain("test script not detected");
+    expect(markup).not.toContain("pptv-web appears to be a web app");
   });
 });
 

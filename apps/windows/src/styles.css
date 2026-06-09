@@ -1158,6 +1158,279 @@ p {
   overflow-wrap: anywhere;
 }
 
+.mission-control {
+  background: #101217;
+  color: var(--text-main);
+  display: grid;
+  gap: 18px;
+  min-height: calc(100vh - 86px);
+  padding: 28px 32px 150px;
+}
+
+.mission-hero {
+  align-items: stretch;
+  background: linear-gradient(135deg, rgba(159, 245, 220, 0.09), rgba(96, 165, 250, 0.07) 48%, rgba(251, 191, 36, 0.06));
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.34fr);
+  padding: 22px;
+}
+
+.mission-hero h2 {
+  font-size: 34px;
+  line-height: 1.08;
+  margin-top: 6px;
+}
+
+.mission-hero p {
+  font-size: 17px;
+  margin-top: 10px;
+  max-width: 840px;
+}
+
+.mission-context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.mission-context-strip span,
+.mission-risk {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 9px;
+}
+
+.mission-answer-card {
+  background: rgba(5, 7, 11, 0.46);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+}
+
+.mission-answer-card span {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.mission-answer-card strong {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.mission-area-grid,
+.mission-session-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.mission-area-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.mission-area-button,
+.mission-session-button {
+  border-radius: var(--radius-sm);
+  justify-content: flex-start;
+  min-height: 58px;
+}
+
+.mission-area-button {
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mission-area-button.active {
+  background: rgba(159, 245, 220, 0.14);
+  border-color: rgba(159, 245, 220, 0.36);
+  color: var(--accent);
+}
+
+.mission-layout {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.mission-main,
+.mission-side {
+  align-content: start;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mission-section {
+  background: var(--surface-1);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.mission-section.compact {
+  gap: 12px;
+}
+
+.mission-session-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mission-session-button {
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 14px;
+}
+
+.mission-session-button strong,
+.mission-action-card h4 {
+  color: var(--text-main);
+}
+
+.mission-session-button span,
+.mission-action-card p,
+.mission-memory-list span,
+.mission-command-log span,
+.mission-agent-list dt,
+.mission-agent-list dd {
+  color: var(--text-muted);
+}
+
+.mission-action-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mission-action-card {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 14px;
+}
+
+.mission-action-card h4 {
+  font-size: 18px;
+  margin: 8px 0 3px;
+}
+
+.mission-risk {
+  display: inline-flex;
+  text-transform: uppercase;
+}
+
+.mission-risk.risk-low {
+  color: var(--pcc-proj-green);
+}
+
+.mission-risk.risk-medium {
+  color: var(--pcc-proj-yellow);
+}
+
+.mission-risk.risk-high {
+  color: var(--pcc-proj-red);
+}
+
+.mission-confirm-button {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.26);
+  color: #fecdd3;
+}
+
+.mission-memory-form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(160px, 0.28fr) minmax(0, 1fr) auto;
+}
+
+.mission-memory-list,
+.mission-command-log {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mission-memory-list li,
+.mission-command-log li,
+.mission-architecture span {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.mission-memory-list li {
+  display: grid;
+  gap: 4px;
+}
+
+.mission-agent-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.mission-agent-list div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.mission-agent-list dd {
+  margin: 0;
+  text-align: right;
+}
+
+.mission-command-log li {
+  align-items: flex-start;
+  display: flex;
+  gap: 9px;
+}
+
+.mission-command-log svg {
+  color: var(--accent);
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.mission-command-log .log-blocked svg {
+  color: var(--danger);
+}
+
+.mission-command-log strong,
+.mission-command-log span {
+  display: block;
+}
+
+.mission-architecture {
+  display: grid;
+  gap: 8px;
+}
+
+.mission-architecture span {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  gap: 8px;
+}
+
 .pcc-profile-page {
   background:
     var(--pcc-glow-left),
@@ -1814,6 +2087,21 @@ p {
     grid-template-columns: 1fr;
   }
 
+  .mission-control {
+    padding: 24px 20px 150px;
+  }
+
+  .mission-hero,
+  .mission-layout,
+  .mission-session-grid,
+  .mission-memory-form {
+    grid-template-columns: 1fr;
+  }
+
+  .mission-area-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .primary-panel {
     grid-column: auto;
   }
@@ -1915,6 +2203,15 @@ p {
 
   .pcc-command-input-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mission-area-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mission-action-card {
+    align-items: stretch;
+    grid-template-columns: 1fr;
   }
 
   .pcc-command-input-row svg {
